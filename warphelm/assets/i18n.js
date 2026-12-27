@@ -290,8 +290,8 @@
             'editions.payment_notice.title': '💳 決済・返金について:',
             'editions.payment_notice.desc': 'Stripe の安全な決済システムを利用しています。デジタルライセンスの性質上、決済完了後の返金・返品は承っておりません。いつでもマイページから次回以降の自動更新を解約できます。',
             'editions.payment_notice.link': '特定商取引法に基づく表記 →',
-            'editions.plan.pro.buy_mo': '月払いで購入 (¥780/月・7日間無料体験)',
-            'editions.plan.pro.buy_yr': '年払いで購入 (¥7,800/年・お得・7日間無料体験)',
+            'editions.plan.pro.buy_mo': '月払い (¥780/月)：準備中',
+            'editions.plan.pro.buy_yr': '年払い (¥7,800/年)：準備中',
 
             // Support
             'support.hero.kicker': 'Help & Support',
@@ -642,8 +642,8 @@
             'editions.payment_notice.title': '💳 Payments & Refunds:',
             'editions.payment_notice.desc': 'Processed securely via Stripe. Due to the nature of digital licenses, all sales are non-refundable once completed. You can cancel auto-renewal anytime via the customer portal.',
             'editions.payment_notice.link': 'Specified Commercial Transactions Act →',
-            'editions.plan.pro.buy_mo': 'Subscribe Monthly ($7.99/mo • 7-day Trial)',
-            'editions.plan.pro.buy_yr': 'Subscribe Annual ($79.00/yr • Best Value • 7-day Trial)',
+            'editions.plan.pro.buy_mo': 'Monthly (¥780/mo): Coming soon',
+            'editions.plan.pro.buy_yr': 'Annual (¥7,800/yr): Coming soon',
             'editions.faq.q3': 'Q. Why a subscription instead of a one-time purchase?',
             'editions.faq.a3': 'OmniWarpHelm directly interfaces with Windows to ensure silky smooth control. To guarantee continuous compatibility with Windows 11/10 major updates and security revisions, and to actively provide new features, we maintain an ongoing subscription model.',
             'editions.faq.q4': 'Q. Do I need separate licenses for multiple PCs?',
