@@ -1,6 +1,25 @@
 // Cloudflare Pages Function: /api/verify
 // アプリケーション（C#）からのライセンス照合および端末数制御 API
 
+const PRODUCT_NAMES = {
+    filestudio: "Omni File Studio",
+    omnipane: "OmniPane Explorer",
+    warphelm: "Omni Warp Helm",
+    logbook: "Omni Logbook",
+    dataharbor: "Omni Data Harbor"
+};
+
+// どの製品からの問い合わせかを返す。判別できなければ null（正規の利用者を締め出さないよう、照合しない）
+// 公開済みの版は製品名を送らないため、User-Agent で見分ける。
+//   Omni File Studio: "OmniSeries-Client/1.0" / OmniPane Explorer: 送らない
+// 今後の版は product_id を送る
+function requestingProduct(request, body) {
+    if (typeof body.product_id === "string" && body.product_id) return body.product_id.trim().toLowerCase();
+    const userAgent = request.headers.get("User-Agent") || "";
+    if (userAgent.startsWith("OmniSeries-Client/")) return "filestudio";
+    return userAgent ? null : "omnipane";
+}
+
 export async function onRequestPost(context) {
     const { request, env } = context;
 
@@ -43,6 +62,16 @@ export async function onRequestPost(context) {
                 success: false,
                 error: "LICENSE_NOT_FOUND",
                 message: "ライセンスが見つかりません。キーまたはメールアドレスをご確認ください。"
+            }), { status: 404, headers: corsHeaders });
+        }
+
+        // 他製品のキーは受け付けない。公開済みの版が無料版に戻せるよう、既存のエラー種別で返す
+        const product = requestingProduct(request, body);
+        if (product && PRODUCT_NAMES[license.product_id] && license.product_id !== product) {
+            return new Response(JSON.stringify({
+                success: false,
+                error: "LICENSE_NOT_FOUND",
+                message: `このライセンスキーは ${PRODUCT_NAMES[license.product_id]} 用です。`
             }), { status: 404, headers: corsHeaders });
         }
 
