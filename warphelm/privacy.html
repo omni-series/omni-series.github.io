@@ -59,7 +59,7 @@
     <main class="max-w-4xl mx-auto px-4 sm:px-6 py-14">
         <div class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 shadow-sm">
             <h1 class="text-3xl font-black text-slate-900 tracking-tight mb-2" data-i18n="privacy.hero.title">プライバシーポリシー</h1>
-            <p class="text-xs text-slate-400 mb-8 font-mono" data-i18n="privacy.hero.date">最終改定日: 2026年10月25日</p>
+            <p class="text-xs text-slate-400 mb-8 font-mono" data-i18n="privacy.hero.date">最終改定日: 2026年12月27日</p>
 
             <div class="prose prose-slate max-w-none space-y-8 text-sm sm:text-base leading-relaxed text-slate-700">
                 
@@ -69,7 +69,7 @@
                         1. 基本方針
                     </h2>
                     <p data-i18n="privacy.s1.p1">
-                        Omni Warp Helm Project（以下「当プロジェクト」）は、ユーザーのプライバシーとセキュリティを最優先に設計されています。本ソフトウェアはローカルネットワーク内での直接通信を主軸とするユーティリティであり、ユーザーの個人情報や日常操作ログを当プロジェクトのサーバーへ送信・収集する機能は含まれていません。
+                        Omni Warp Helm Project（以下「当プロジェクト」）は、ユーザーのプライバシーとセキュリティを最優先に設計しています。本ソフトウェアは同じネットワーク内での直接通信を主軸とするユーティリティであり、キー入力や画面などの操作内容を当プロジェクトのサーバーへ送信する機能はありません。Pro のライセンス認証を行うときに限り、「3. ライセンス認証（Pro）で送信する情報」に記載した情報を送信します。
                     </p>
                     <p data-i18n="privacy.s1.p2">
                         当プロジェクトは、ユーザーが本ソフトウェアを安心してご利用いただけるよう、以下に定めるプライバシーポリシーを遵守します。
@@ -92,7 +92,7 @@
                             <strong>クリップボード内容および転送ファイル:</strong> 暗号化されて同一ネットワーク内の端末間でのみやり取りされ、外部クラウド等を経由しません。
                         </li>
                         <li data-i18n-html="privacy.s2.li3">
-                            <strong>個人を特定できる情報:</strong> 氏名、メールアドレス、位置情報、デバイス固有識別子等の個人情報は取得しません。
+                            <strong>個人を特定できる情報:</strong> 氏名や位置情報は取得しません。メールアドレスと端末の識別子は、Pro のライセンス認証と購入のときに限り取り扱います（「3. ライセンス認証（Pro）で送信する情報」をご覧ください）。
                         </li>
                         <li data-i18n-html="privacy.s2.li4">
                             <strong>画面文字読み取り（OCR）データ:</strong> 標準モードでは Windows に内蔵された認識エンジンを使用し、すべて端末内（オフライン）で処理されます。ユーザーが任意で「Google Gemini API 連携（高精度 AI OCR）」を有効にした場合に限り、選択した切り抜き画像が Google の API サーバーへ直接送信（HTTPS暗号化）されます。当プロジェクトのサーバーを経由・蓄積することはありません。
@@ -100,23 +100,54 @@
                     </ul>
                 </section>
 
-                <!-- Section 3 -->
+                <!-- Section 3: License verification -->
+                <section>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 border-b border-slate-100 pb-2 mb-3" data-i18n="privacy.license.title">
+                        3. ライセンス認証（Pro）で送信する情報
+                    </h2>
+                    <p data-i18n="privacy.license.p1">
+                        Pro のライセンスキーで認証するときに限り、次の情報を暗号化された通信（HTTPS）で認証サーバーへ送信します。ライセンスキーを入力しない場合は送信しません。
+                    </p>
+                    <ul class="list-disc pl-5 space-y-2 mt-2">
+                        <li data-i18n="privacy.license.li1">ライセンスキー</li>
+                        <li data-i18n="privacy.license.li2">メールアドレス（入力した場合のみ）</li>
+                        <li data-i18n="privacy.license.li3">PC 名（コンピューター名）</li>
+                        <li data-i18n="privacy.license.li4">端末の識別子（Windows の MachineGuid）</li>
+                    </ul>
+                    <p class="mt-3" data-i18n="privacy.license.p2">
+                        送信するのは、ライセンスキーを入力して認証するとき、認証した PC で本ソフトウェアを起動したときと起動中の約 24 時間ごと、認証を解除するときです。通信の際、IP アドレスも認証サーバーに伝わります。
+                    </p>
+                    <p data-i18n="privacy.license.p3">
+                        Pro の購入は、ブラウザーで開く Stripe の決済ページで行います。カード番号などの支払い情報は Stripe が取り扱い、当プロジェクトが受け取ることはありません。購入者のメールアドレスは Stripe から受け取り、ライセンスキーと対応付けて認証サーバーに保存します。
+                    </p>
+                    <p data-i18n="privacy.license.p4">
+                        これらの情報は、ライセンスが有効かどうかと、利用できる台数の範囲内かどうかを確認するために使います。販売や広告には利用しません。サービスの提供に必要な範囲で、Cloudflare（認証サーバーの運用基盤）と Stripe（決済の処理）が情報を取り扱います。
+                    </p>
+                    <p data-i18n="privacy.license.p5">
+                        PC 名と端末の識別子は、設定画面の［この PC の認証を解除］を実行すると、認証サーバーから削除されます。ライセンスキーとメールアドレスは、ご契約の終了後も、削除のご依頼があるまで保存します。確認や削除を希望される場合は、omni.series.official@gmail.com までご連絡ください。認証した PC の中には、ライセンスキーと入力したメールアドレスを暗号化せずに保存します。
+                    </p>
+                </section>
+
+                <!-- Section 4 -->
                 <section>
                     <h2 class="text-lg sm:text-xl font-bold text-slate-900 border-b border-slate-100 pb-2 mb-3" data-i18n="privacy.s3.title">
-                        3. 通信のセキュリティと暗号化
+                        4. 通信のセキュリティと暗号化
                     </h2>
                     <p data-i18n="privacy.s3.p1">
                         PC 間のすべての通信（マウス・キーボード操作、クリップボード、画面ミラーデータ）は、高度な暗号化（AES-256）によって保護されます。
                     </p>
                     <p data-i18n="privacy.s3.p2">
-                        通信は同一ネットワーク内で直接行われ、第三者のサーバーを経由することはありません。
+                        これらの通信は同一ネットワーク内で直接行われ、第三者のサーバーを経由することはありません。
+                    </p>
+                    <p data-i18n="privacy.s3.p3">
+                        Web サブモニター（Pro）を使う場合、タブレットなどのブラウザーとの通信は、同じネットワーク内で直接行いますが、暗号化されません（HTTP）。信頼できるネットワークでお使いください。
                     </p>
                 </section>
 
-                <!-- Section 4: Colleague sharing -->
+                <!-- Section 5: Colleague sharing -->
                 <section>
                     <h2 class="text-lg sm:text-xl font-bold text-slate-900 border-b border-slate-100 pb-2 mb-3" data-i18n="privacy.colleague.title">
-                        4. 同僚との共有（Pro）について
+                        5. 同僚との共有（Pro）について
                     </h2>
                     <p data-i18n="privacy.colleague.p1">
                         同僚との共有を有効にした場合に限り、次の情報を、ペアリングした同僚の PC へ送ります。
@@ -133,23 +164,23 @@
                     </p>
                 </section>
 
-                <!-- Section 5 -->
+                <!-- Section 6 -->
                 <section>
                     <h2 class="text-lg sm:text-xl font-bold text-slate-900 border-b border-slate-100 pb-2 mb-3" data-i18n="privacy.s4.title">
-                        5. ウェブサイトにおけるアクセス解析
+                        6. ウェブサイトにおけるアクセス解析
                     </h2>
                     <p data-i18n="privacy.s4.p1">
                         本紹介ウェブサイトでは、サイトの利用状況の把握および利便性向上のため、Cookie を使用した一般的なアクセス解析ツールを利用する場合があります。取得されるデータは匿名化されており、個人を特定するものではありません。ブラウザの設定により Cookie を無効化することも可能です。
                     </p>
                 </section>
 
-                <!-- Section 6 -->
+                <!-- Section 7 -->
                 <section>
                     <h2 class="text-lg sm:text-xl font-bold text-slate-900 border-b border-slate-100 pb-2 mb-3" data-i18n="privacy.s5.title">
-                        6. お問い合わせ窓口
+                        7. お問い合わせ窓口
                     </h2>
                     <p data-i18n="privacy.s5.p1">
-                        本プライバシーポリシーに関するご質問やご不明点は、GitHub リポジトリの Issues よりお問い合わせください。
+                        本プライバシーポリシーに関するご質問やご不明点は、GitHub リポジトリの Issues よりお問い合わせください。Issues は公開されるため、ライセンスキーやメールアドレスは書き込まないでください。
                     </p>
                 </section>
 
