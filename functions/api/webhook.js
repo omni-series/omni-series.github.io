@@ -1,5 +1,12 @@
 // Cloudflare Pages Function: /api/webhook
 // Stripe / 外部決済 Webhook 受信ハンドラー（複数商品対応・ライセンス自動発行・状態同期）
+//
+// 必要な環境変数: STRIPE_WEBHOOK_SECRET（Stripe の Webhook 署名シークレット whsec_...）
+// 受け取るイベント: checkout.session.completed / checkout.session.async_payment_succeeded /
+//                   customer.subscription.deleted / invoice.paid
+
+import { verifyStripeSignature } from "../_lib/stripe-signature.js";
+import { ensureSubscriptionTable } from "../_lib/subscriptions.js";
 
 // 各プロダクト・プランのプリセット定義
 const PRODUCT_CONFIGS = {
@@ -258,117 +265,159 @@ function resolveProductInfo(dataObject) {
     return { productId, planName, prefix, maxActivations };
 }
 
+function json(status, body) {
+    return new Response(JSON.stringify(body), {
+        status,
+        headers: { "Content-Type": "application/json" }
+    });
+}
+
+// Stripe の参照は、ID の文字列か、展開されたオブジェクトのどちらかで届く
+function idOf(ref) {
+    return typeof ref === "string" ? ref : ref?.id || null;
+}
+
+// 1. チェックアウト完了（購入またはサブスクリプション開始）
+async function handleCheckout(db, session) {
+    // 後払いなどで支払いが済んでいなければ、async_payment_succeeded を待つ（無料体験は no_payment_required）
+    if (session.payment_status === "unpaid") return { received: true, action: "waiting_for_payment" };
+
+    const email = (session.customer_details?.email || session.customer_email || "").trim().toLowerCase();
+    if (!email || !session.id) {
+        console.warn("[Webhook] checkout session without email or id");
+        return { received: true, action: "ignored" };
+    }
+
+    // 同じ通知は再送されることがある。解約後に届いた再送で、ライセンスを有効に戻さない
+    const processed = await db.prepare(
+        "SELECT license_id FROM license_subscriptions WHERE session_id = ?"
+    ).bind(session.id).first();
+    if (processed) return { received: true, action: "already_processed" };
+
+    const { productId, planName, prefix, maxActivations } = resolveProductInfo(session);
+
+    let license = await db.prepare(
+        "SELECT id FROM licenses WHERE LOWER(email) = ? AND product_id = ?"
+    ).bind(email, productId).first();
+
+    if (license) {
+        // すでにキーが存在する場合はステータスを active に更新（プラン名も最新へ）
+        await db.prepare(
+            `UPDATE licenses
+             SET status = 'active', plan_name = ?, max_activations = ?, updated_at = CURRENT_TIMESTAMP
+             WHERE id = ?`
+        ).bind(planName, maxActivations, license.id).run();
+    } else {
+        const key = generateLicenseKey(prefix);
+        await db.prepare(
+            `INSERT INTO licenses (email, license_key, product_id, plan_name, status, max_activations)
+             VALUES (?, ?, ?, ?, 'active', ?)`
+        ).bind(email, key, productId, planName, maxActivations).run();
+        license = await db.prepare("SELECT id FROM licenses WHERE license_key = ?").bind(key).first();
+    }
+
+    await db.prepare(
+        `INSERT OR IGNORE INTO license_subscriptions (session_id, license_id, customer_id, subscription_id)
+         VALUES (?, ?, ?, ?)`
+    ).bind(session.id, license.id, idOf(session.customer), idOf(session.subscription)).run();
+
+    // 応答は Stripe の管理画面に残るため、キーやメールアドレスは含めない
+    return { received: true, action: "license_issued" };
+}
+
+// 2. サブスクリプション終了（解約した期間の満了時に届く）
+async function handleSubscriptionDeleted(db, subscription) {
+    const link = await db.prepare(
+        "SELECT license_id FROM license_subscriptions WHERE subscription_id = ?"
+    ).bind(subscription.id).first();
+    if (!link) {
+        console.error(`[Webhook] No license is linked to canceled subscription ${subscription.id}`);
+        return { received: true, action: "license_not_found" };
+    }
+
+    await db.prepare(
+        "UPDATE license_subscriptions SET ended_at = CURRENT_TIMESTAMP WHERE subscription_id = ? AND ended_at IS NULL"
+    ).bind(subscription.id).run();
+
+    // 買い直して別の契約が続いているライセンスは、止めない
+    const result = await db.prepare(
+        `UPDATE licenses SET status = 'canceled', updated_at = CURRENT_TIMESTAMP
+         WHERE id = ? AND NOT EXISTS (
+             SELECT 1 FROM license_subscriptions WHERE license_id = ? AND ended_at IS NULL)`
+    ).bind(link.license_id, link.license_id).run();
+    return { received: true, action: result.meta?.changes ? "subscription_canceled" : "other_subscription_active" };
+}
+
+// 3. 請求の支払い完了。対応表ができる前の購入者を、次の更新時に対応表へ登録する
+async function handleInvoicePaid(db, invoice) {
+    const subscriptionId = idOf(invoice.subscription) || idOf(invoice.parent?.subscription_details?.subscription);
+    const email = (invoice.customer_email || "").trim().toLowerCase();
+    // 初回の請求は checkout.session.completed 側で登録する
+    if (!subscriptionId || !email || invoice.billing_reason !== "subscription_cycle") {
+        return { received: true, action: "ignored" };
+    }
+
+    const linked = await db.prepare(
+        "SELECT 1 FROM license_subscriptions WHERE subscription_id = ?"
+    ).bind(subscriptionId).first();
+    if (linked) return { received: true, action: "already_linked" };
+
+    const { results } = await db.prepare(
+        "SELECT id, product_id FROM licenses WHERE LOWER(email) = ? AND status = 'active'"
+    ).bind(email).all();
+    const priceIds = (invoice.lines?.data || [])
+        .map(line => line.price?.id || line.pricing?.price_details?.price)
+        .filter(Boolean).map(id => String(id).toLowerCase());
+    const productId = priceIds.map(id => PRODUCT_CONFIGS[id]?.productId).find(Boolean);
+    const candidates = productId ? results.filter(l => l.product_id === productId) : results;
+    if (candidates.length !== 1) {
+        // 別の製品のライセンスを取り違えて止めるより、登録せずに記録を残す
+        console.error(`[Webhook] Could not link subscription ${subscriptionId}: ${candidates.length} candidate licenses`);
+        return { received: true, action: "license_not_matched" };
+    }
+
+    await db.prepare(
+        `INSERT OR IGNORE INTO license_subscriptions (session_id, license_id, customer_id, subscription_id)
+         VALUES (?, ?, ?, ?)`
+    ).bind(`sub:${subscriptionId}`, candidates[0].id, idOf(invoice.customer), subscriptionId).run();
+    return { received: true, action: "subscription_linked" };
+}
+
 export async function onRequestPost(context) {
     const { request, env } = context;
 
+    // 設定漏れのまま通知を受け入れない。エラーを返せば、Stripe が後で再送する
+    if (!env.STRIPE_WEBHOOK_SECRET) {
+        console.error("[Webhook] STRIPE_WEBHOOK_SECRET is not set");
+        return json(500, { error: "Webhook is not configured" });
+    }
+
+    const rawBody = await request.text();
+    if (!await verifyStripeSignature(rawBody, request.headers.get("Stripe-Signature"), env.STRIPE_WEBHOOK_SECRET)) {
+        return json(400, { error: "Invalid signature" });
+    }
+
     try {
-        const payload = await request.json();
-        const eventType = payload.type;
-        const dataObject = payload.data?.object;
+        const event = JSON.parse(rawBody);
+        const object = event.data?.object;
+        if (!object) return json(400, { error: "Invalid event payload" });
 
-        if (!dataObject) {
-            return new Response(JSON.stringify({ error: "Invalid event payload" }), {
-                status: 400,
-                headers: { "Content-Type": "application/json" }
-            });
+        await ensureSubscriptionTable(env.DB);
+
+        switch (event.type) {
+        case "checkout.session.completed":
+        case "checkout.session.async_payment_succeeded":
+            return json(200, await handleCheckout(env.DB, object));
+        case "customer.subscription.deleted":
+            return json(200, await handleSubscriptionDeleted(env.DB, object));
+        case "invoice.paid":
+        case "invoice.payment_succeeded":
+            return json(200, await handleInvoicePaid(env.DB, object));
+        default:
+            return json(200, { received: true, event: event.type });
         }
-
-        console.log(`[Webhook] Received event: ${eventType}`);
-
-        // 1. チェックアウト完了（購入またはサブスクリプション開始）
-        if (eventType === "checkout.session.completed") {
-            const email = (dataObject.customer_details?.email || dataObject.customer_email || "").trim().toLowerCase();
-            const customerId = dataObject.customer;
-            const subscriptionId = dataObject.subscription;
-
-            if (!email) {
-                console.warn("[Webhook] checkout.session.completed received without email");
-                return new Response(JSON.stringify({ received: true, message: "No email found" }), {
-                    status: 200,
-                    headers: { "Content-Type": "application/json" }
-                });
-            }
-
-            // 複数商品対応: 商品情報の解決
-            const { productId, planName, prefix, maxActivations } = resolveProductInfo(dataObject);
-
-            console.log(`[Webhook] Processing purchase for email=${email}, product=${productId}, plan=${planName}`);
-
-            // 既存ライセンスがあるか確認
-            const existingLicense = await env.DB.prepare(
-                "SELECT * FROM licenses WHERE LOWER(email) = ? AND product_id = ?"
-            ).bind(email, productId).first();
-
-            let issuedKey = "";
-
-            if (existingLicense) {
-                // すでにキーが存在する場合はステータスを active に更新（プラン名も最新へ）
-                issuedKey = existingLicense.license_key;
-                await env.DB.prepare(
-                    `UPDATE licenses 
-                     SET status = 'active', plan_name = ?, max_activations = ?, updated_at = CURRENT_TIMESTAMP 
-                     WHERE id = ?`
-                ).bind(planName, maxActivations, existingLicense.id).run();
-
-                console.log(`[Webhook] Re-activated existing license: ${issuedKey}`);
-            } else {
-                // 新規ライセンスキー生成
-                issuedKey = generateLicenseKey(prefix);
-
-                await env.DB.prepare(
-                    `INSERT INTO licenses (email, license_key, product_id, plan_name, status, max_activations)
-                     VALUES (?, ?, ?, ?, 'active', ?)`
-                ).bind(email, issuedKey, productId, planName, maxActivations).run();
-
-                console.log(`[Webhook] Created new license key: ${issuedKey}`);
-            }
-
-            return new Response(JSON.stringify({
-                received: true,
-                email: email,
-                product_id: productId,
-                plan_name: planName,
-                license_key: issuedKey
-            }), {
-                status: 200,
-                headers: { "Content-Type": "application/json" }
-            });
-        }
-
-        // 2. サブスクリプション解約
-        if (eventType === "customer.subscription.deleted") {
-            const customerEmail = (dataObject.customer_email || "").trim().toLowerCase();
-            const metadata = dataObject.metadata || {};
-            const productId = (metadata.product_id || metadata.productId || "").toLowerCase();
-
-            if (customerEmail) {
-                let query = "UPDATE licenses SET status = 'canceled', updated_at = CURRENT_TIMESTAMP WHERE LOWER(email) = ?";
-                const params = [customerEmail];
-                if (productId) {
-                    query += " AND product_id = ?";
-                    params.push(productId);
-                }
-                await env.DB.prepare(query).bind(...params).run();
-                console.log(`[Webhook] Canceled subscription license for email=${customerEmail}`);
-            }
-
-            return new Response(JSON.stringify({ received: true, action: "subscription_canceled" }), {
-                status: 200,
-                headers: { "Content-Type": "application/json" }
-            });
-        }
-
-        // その他のイベント（invoice.payment_succeeded 等）
-        return new Response(JSON.stringify({ received: true, event: eventType }), {
-            status: 200,
-            headers: { "Content-Type": "application/json" }
-        });
-
     } catch (err) {
         console.error("[Webhook] Processing error:", err);
-        return new Response(JSON.stringify({ error: err.message }), {
-            status: 500,
-            headers: { "Content-Type": "application/json" }
-        });
+        return json(500, { error: "Processing error" });
     }
 }

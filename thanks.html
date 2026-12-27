@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- ライセンスキーと購入番号を扱うページなので、解析タグや外部スクリプトを読み込まない -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>ご購入ありがとうございます - Omni Series</title>
+    <style>
+        body { margin: 0; background: #f8fafc; color: #1e293b; font-family: "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif; line-height: 1.7; }
+        main { max-width: 640px; margin: 0 auto; padding: 48px 20px; }
+        h1 { font-size: 1.6rem; margin: 0 0 8px; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-top: 24px; }
+        .key { font-family: Consolas, monospace; font-size: 1.35rem; font-weight: 700; letter-spacing: .04em; background: #f1f5f9; border-radius: 8px; padding: 14px; text-align: center; overflow-wrap: anywhere; user-select: all; }
+        button { font: inherit; font-weight: 700; cursor: pointer; border-radius: 8px; padding: 10px 18px; border: 1px solid #2563eb; background: #2563eb; color: #fff; }
+        button:focus-visible, a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+        #lang { float: right; background: #fff; color: #1d4ed8; padding: 4px 12px; font-size: .9rem; }
+        .muted { color: #475569; font-size: .95rem; }
+        a { color: #1d4ed8; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+<main>
+    <button id="lang" type="button"></button>
+    <h1 data-t="title"></h1>
+    <p id="product" class="muted"></p>
+
+    <section class="card" id="waiting" role="status"><p data-t="waiting"></p></section>
+
+    <section class="card" id="ready" hidden>
+        <p data-t="keyLabel"></p>
+        <p class="key" id="key"></p>
+        <p><button id="copy" type="button"></button></p>
+        <p><strong data-t="keep"></strong></p>
+        <p id="howto"></p>
+        <p class="muted" id="limit"></p>
+    </section>
+
+    <section class="card" id="problem" role="alert" hidden><p id="problemText"></p></section>
+
+    <p class="muted"><span data-t="contact"></span> <a href="mailto:omni.series.official@gmail.com">omni.series.official@gmail.com</a></p>
+</main>
+<noscript><main>ライセンスキーを表示するには JavaScript を有効にしてください。 / Enable JavaScript to see your license key.</main></noscript>
+<script>
+(function () {
+    const TEXT = {
+        ja: {
+            title: "ご購入ありがとうございます",
+            waiting: "ライセンスキーを発行しています。通常は数秒で表示されます。このままお待ちください。",
+            keyLabel: "お客様のライセンスキー",
+            keep: "このキーを必ず控えてください。メールでは送信されません。",
+            copy: "キーをコピー", copied: "コピーしました",
+            howto: "アプリで［ライセンスキーを入力して認証］を選び、このキーを入力してください。",
+            howtoFs: "Omni File Studio で Professional 限定の機能（［CSV］→［ピボットテーブルの作成］など）を選び、［ライセンスキーを入力して認証］からこのキーを入力してください。",
+            limit: n => "このキーは PC " + n + " 台まで使えます。このページは購入から 72 時間表示できます。",
+            contact: "お困りのときは、購入時のメールアドレスを添えてご連絡ください:",
+            NOT_READY: "ライセンスキーをまだ確認できません。数分後にこのページを再読み込みしてください。それでも表示されない場合は、下記までご連絡ください。",
+            EXPIRED: "表示できる期間（購入から 72 時間）が過ぎました。キーが分からない場合は、下記までご連絡ください。",
+            INVALID_SESSION: "購入情報を確認できませんでした。購入後にキーが表示されなかった場合は、下記までご連絡ください。",
+            ERROR: "通信に失敗しました。時間をおいてこのページを再読み込みしてください。",
+            other: "English"
+        },
+        en: {
+            title: "Thank you for your purchase",
+            waiting: "We are issuing your license key. This usually takes a few seconds. Please keep this page open.",
+            keyLabel: "Your license key",
+            keep: "Keep a copy of this key. It is not sent by email.",
+            copy: "Copy key", copied: "Copied",
+            howto: "In the app, choose to enter a license key, then enter this key.",
+            howtoFs: "In Omni File Studio, choose a Professional feature (such as CSV > Create Pivot Table), select \"Enter a license key\", and enter this key.",
+            limit: n => "You can use this key on up to " + n + " PCs. This page is available for 72 hours after purchase.",
+            contact: "Need help? Contact us and include the email address you used to purchase:",
+            NOT_READY: "Your license key is not available yet. Reload this page in a few minutes. If it still does not appear, contact us at the address below.",
+            EXPIRED: "This page is available only for 72 hours after purchase. If you do not have your key, contact us at the address below.",
+            INVALID_SESSION: "We could not find your purchase. If your key did not appear after you purchased, contact us at the address below.",
+            ERROR: "Could not connect. Wait a moment, then reload this page.",
+            other: "日本語"
+        }
+    };
+    const PRODUCTS = { filestudio: "Omni File Studio", omnipane: "OmniPane Explorer", warphelm: "Omni Warp Helm", logbook: "Omni Logbook", dataharbor: "Omni Data Harbor" };
+    const $ = id => document.getElementById(id);
+    let lang = "en", license = null, problem = "";
+    try { lang = localStorage.getItem("omni-site-lang") || ""; } catch { lang = ""; }
+    if (lang !== "ja" && lang !== "en") lang = (navigator.language || "").toLowerCase().startsWith("ja") ? "ja" : "en";
+
+    function render() {
+        const t = TEXT[lang];
+        document.documentElement.lang = lang;
+        document.title = t.title + " - Omni Series";
+        document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; });
+        $("lang").textContent = t.other;
+        $("copy").textContent = t.copy;
+        $("waiting").hidden = !!(license || problem);
+        $("ready").hidden = !license;
+        $("problem").hidden = !problem;
+        if (problem) $("problemText").textContent = t[problem];
+        if (license) {
+            $("product").textContent = PRODUCTS[license.product_id] || "";
+            $("key").textContent = license.license_key;
+            $("howto").textContent = license.product_id === "filestudio" ? t.howtoFs : t.howto;
+            $("limit").textContent = t.limit(license.max_machines);
+        }
+    }
+
+    $("lang").addEventListener("click", () => {
+        lang = lang === "ja" ? "en" : "ja";
+        try { localStorage.setItem("omni-site-lang", lang); } catch { /* 保存できなくても表示は切り替わる */ }
+        render();
+    });
+    $("copy").addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(license.license_key);
+            $("copy").textContent = TEXT[lang].copied;
+        } catch {
+            getSelection().selectAllChildren($("key"));
+        }
+    });
+
+    async function load() {
+        const id = new URLSearchParams(location.search).get("session_id") || "";
+        // 購入通知が届くまで、最長で約 1 分待つ
+        let error = "ERROR";
+        for (let i = 0; i < 20; i++) {
+            error = "ERROR";
+            try {
+                const response = await fetch("/api/license-key?session_id=" + encodeURIComponent(id), { cache: "no-store" });
+                const body = await response.json();
+                if (body.success) { license = body; problem = ""; render(); return; }
+                if (TEXT.ja[body.error]) error = body.error;
+            } catch { /* 一時的な通信の失敗として、もう一度試す */ }
+            if (error === "EXPIRED" || error === "INVALID_SESSION") break;
+            await new Promise(resolve => setTimeout(resolve, 3000));
+        }
+        problem = error;
+        render();
+    }
+
+    render();
+    load();
+})();
+</script>
+</body>
+</html>

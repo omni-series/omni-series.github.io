@@ -13,7 +13,7 @@
       gtag('config', 'G-36T145K9ET');
     </script>
     <title>プライバシーポリシー / Privacy Policy - Omni File Studio</title>
-    <meta name="description" content="Omni File Studio のプライバシーポリシー。アプリは通信を一切行わず、ファイルの内容や利用状況を外部へ送信しません。">
+    <meta name="description" content="Omni File Studio のプライバシーポリシー。ファイルの内容や利用状況は外部へ送信しません。通信するのは Professional のライセンス認証のときだけです。">
     <link rel="canonical" href="https://omni-series.pages.dev/filestudio/privacy.html">
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -33,7 +33,7 @@
 
         <section>
             <h1 class="text-3xl font-black text-slate-900 mb-2">プライバシーポリシー</h1>
-            <p class="text-sm text-slate-500 mb-8">最終更新日: 2026年10月25日</p>
+            <p class="text-sm text-slate-500 mb-8">最終更新日: 2026年12月27日</p>
 
             <div class="space-y-8 text-sm sm:text-base">
                 <div>
@@ -42,35 +42,53 @@
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 mb-2">2. 収集する情報</h2>
-                    <p>本アプリは、個人情報、利用状況、端末の情報、開いたファイルの内容を一切収集しません。本アプリはインターネットやその他のネットワークに接続する機能を持たず、データを外部へ送信することはありません。</p>
+                    <p>本アプリは、開いたファイルの内容や利用状況を収集しません。無料の機能だけを使う場合、本アプリは通信しません。</p>
+                    <p class="mt-2">有料プラン (Professional) のライセンス認証を行うときに限り、次の情報を暗号化された通信 (HTTPS) で認証サーバーへ送信します。</p>
+                    <ul class="list-disc pl-6 mt-2 space-y-1">
+                        <li>ライセンスキー</li>
+                        <li>メールアドレス (入力した場合のみ)</li>
+                        <li>PC 名 (コンピューター名)</li>
+                        <li>端末の識別子 (Windows の MachineGuid)</li>
+                    </ul>
+                    <p class="mt-2">送信するのは、ライセンスキーを入力して認証するときと、ライセンスを保存した PC で本アプリを起動するときです。認証を解除するときは、このうち PC 名以外を送信します。通信の際、IP アドレスも認証サーバーに伝わります。</p>
+                    <p class="mt-2">Professional を購入されたときは、購入者のメールアドレスを Stripe から受け取り、ライセンスキーと対応付けて認証サーバーに保存します。</p>
+                    <p class="mt-2">これらの情報は、ライセンスが有効かどうかと、利用できる台数の範囲内かどうかを確認するために使います。PC 名と端末の識別子は、本アプリの［ヘルプ］→［この PC の認証を解除］を実行すると、認証サーバーから削除されます。ライセンスキーとメールアドレスは、ご契約の終了後も、削除のご依頼があるまで保存します。</p>
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 mb-2">3. PC 内に保存される情報</h2>
-                    <p>本アプリは、使い勝手のために次の情報をお使いの PC の中にだけ保存します。これらが外部へ送信されることはありません。</p>
+                    <p>本アプリは、次の情報をお使いの PC の中に保存します。ライセンス情報を認証のために送信する場合 (上記 2) を除き、外部へ送信されることはありません。</p>
                     <ul class="list-disc pl-6 mt-2 space-y-1">
                         <li>環境設定 (表示、フォント、テーマなど)</li>
                         <li>最近使ったファイル、開いていたタブ、検索履歴、CSV の表示状態など作業の状態</li>
+                        <li>ファイルに付けたタグとメモ</li>
+                        <li>ライセンスキーとメールアドレス (認証した場合。設定ファイルに暗号化せずに保存されます)</li>
                     </ul>
-                    <p class="mt-2">これらは通常、アプリをアンインストールすると Windows によって削除されます。</p>
+                    <p class="mt-2">これらは通常、アプリをアンインストールすると Windows によって削除されます。ただし、タグとメモは Omni シリーズの他のアプリと共有するため、アンインストール後も残ることがあります。不要な場合は、%APPDATA%\OmniSeries フォルダーを削除してください。Omni シリーズの他のアプリのタグとメモも削除されます。</p>
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 mb-2">4. アプリ内購入</h2>
-                    <p>有料アドオン (Professional) の購入と購入済みかどうかの確認は、Microsoft Store の仕組みを通じて行われます。支払い情報は Microsoft が取り扱い、本アプリや Omni Series Project が受け取ることはありません。Microsoft による情報の取り扱いは <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener" class="text-emerald-700 underline">Microsoft プライバシー ステートメント</a> をご覧ください。</p>
+                    <p>Professional (月額の定期契約) の購入は、ブラウザーで開く Stripe の決済ページで行います。Microsoft Store の決済機能は使用しません。カード番号などの支払い情報は Stripe が取り扱い、本アプリや Omni Series Project がカード番号を受け取ることはありません。Stripe による情報の取り扱いは <a href="https://stripe.com/jp/privacy" target="_blank" rel="noopener" class="text-emerald-700 underline">Stripe プライバシーポリシー</a> をご覧ください。</p>
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 mb-2">5. 第三者への提供</h2>
-                    <p>本アプリは情報を収集しないため、第三者へ提供する情報もありません。</p>
+                    <p>収集した情報を販売したり、広告に利用したりすることはありません。サービスの提供に必要な範囲で、次の事業者が情報を取り扱います。</p>
+                    <ul class="list-disc pl-6 mt-2 space-y-1">
+                        <li>Cloudflare (認証サーバーの運用基盤)</li>
+                        <li>Stripe (決済の処理)</li>
+                    </ul>
+                    <p class="mt-2">このほか、法令に基づく場合を除き、第三者へ提供することはありません。</p>
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-slate-900 mb-2">6. ポリシーの変更とお問い合わせ</h2>
-                    <p>本ポリシーを変更する場合は、このページで更新日とともにお知らせします。ご質問は <a href="https://github.com/omni-series/omni-series.github.io/issues" target="_blank" rel="noopener" class="text-emerald-700 underline">GitHub Issues</a> までお寄せください。</p>
+                    <h2 class="text-xl font-bold text-slate-900 mb-2">6. お客様による管理、ポリシーの変更、お問い合わせ</h2>
+                    <p>ライセンス認証による送信を望まない場合は、ライセンスキーを入力せずに無料の機能をお使いください。認証サーバーに保存された情報の確認や削除を希望される場合は、<a href="mailto:omni.series.official@gmail.com" class="text-emerald-700 underline">omni.series.official@gmail.com</a> までご連絡ください。ご契約中に削除すると、Professional の機能は使えなくなります。</p>
+                    <p class="mt-2">本ポリシーを変更する場合は、このページで更新日とともにお知らせします。ご質問は <a href="https://github.com/omni-series/omni-series.github.io/issues" target="_blank" rel="noopener" class="text-emerald-700 underline">GitHub Issues</a> までお寄せください。GitHub Issues は公開されるため、ライセンスキーやメールアドレスは書き込まないでください。</p>
                 </div>
             </div>
         </section>
 
         <section id="en" class="border-t border-slate-200 pt-12">
             <h1 class="text-3xl font-black text-slate-900 mb-2">Privacy Policy</h1>
-            <p class="text-sm text-slate-500 mb-8">Last updated: October 25, 2026</p>
+            <p class="text-sm text-slate-500 mb-8">Last updated: December 27, 2026</p>
 
             <div class="space-y-8 text-sm sm:text-base">
                 <div>
@@ -79,28 +97,46 @@
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 mb-2">2. Information we collect</h2>
-                    <p>The App does not collect any personal information, usage data, device information, or the contents of the files you open. The App has no feature that connects to the internet or any other network, and it never sends data anywhere.</p>
+                    <p>The App does not collect the contents of the files you open or usage data. If you use only the free features, the App makes no network connections.</p>
+                    <p class="mt-2">Only when it verifies a license for the paid plan (Professional), the App sends the following to our licensing server over an encrypted connection (HTTPS):</p>
+                    <ul class="list-disc pl-6 mt-2 space-y-1">
+                        <li>License key</li>
+                        <li>Email address (only if you enter it)</li>
+                        <li>PC name (computer name)</li>
+                        <li>Device identifier (the Windows MachineGuid)</li>
+                    </ul>
+                    <p class="mt-2">This information is sent when you enter a license key to activate it, and each time the App starts on a PC where a license is saved. When you deactivate a PC, the same information except the PC name is sent. The licensing server also receives your IP address as part of the connection.</p>
+                    <p class="mt-2">When you buy Professional, we receive your email address from Stripe and store it with your license key on our licensing server.</p>
+                    <p class="mt-2">We use this information to check that your license is valid and within its PC limit. The PC name and device identifier are deleted from the licensing server when you choose Help &gt; Deactivate This PC in the App. We keep the license key and email address, including after your subscription ends, until you ask us to delete them.</p>
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 mb-2">3. Information stored on your PC</h2>
-                    <p>For convenience, the App stores the following only on your PC. It is never sent anywhere.</p>
+                    <p>The App stores the following on your PC. Except when license information is sent for verification (section 2), it is never sent anywhere.</p>
                     <ul class="list-disc pl-6 mt-2 space-y-1">
                         <li>Preferences (display, fonts, theme and so on)</li>
                         <li>Recent files, open tabs, search history, CSV view state and similar work state</li>
+                        <li>Tags and notes you add to files</li>
+                        <li>License key and email address (if you activate a license; saved unencrypted in the settings file)</li>
                     </ul>
-                    <p class="mt-2">Windows normally removes this information when you uninstall the App.</p>
+                    <p class="mt-2">Windows normally removes this information when you uninstall the App. However, tags and notes are shared with other Omni Series apps and may remain after you uninstall. If you no longer need them, delete the %APPDATA%\OmniSeries folder. This also deletes the tags and notes of other Omni Series apps.</p>
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 mb-2">4. In-app purchases</h2>
-                    <p>Purchases of the paid add-on (Professional) and checks of whether you own it are handled through the Microsoft Store. Payment information is handled by Microsoft and is never received by the App or Omni Series Project. See the <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener" class="text-emerald-700 underline">Microsoft Privacy Statement</a> for how Microsoft handles information.</p>
+                    <p>Professional is a monthly subscription. You buy it on a Stripe checkout page that opens in your browser; the Microsoft Store payment system is not used. Payment information such as card numbers is handled by Stripe, and neither the App nor Omni Series Project receives your card number. See the <a href="https://stripe.com/privacy" target="_blank" rel="noopener" class="text-emerald-700 underline">Stripe Privacy Policy</a> for how Stripe handles information.</p>
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 mb-2">5. Sharing with third parties</h2>
-                    <p>Because the App collects no information, there is nothing to share with third parties.</p>
+                    <p>We do not sell the information we collect or use it for advertising. The following providers handle information as needed to provide the service:</p>
+                    <ul class="list-disc pl-6 mt-2 space-y-1">
+                        <li>Cloudflare (hosts our licensing server)</li>
+                        <li>Stripe (processes payments)</li>
+                    </ul>
+                    <p class="mt-2">We do not otherwise share information with third parties, except where required by law.</p>
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-slate-900 mb-2">6. Changes and contact</h2>
-                    <p>If this policy changes, we will post the update on this page with a new date. Please send questions to <a href="https://github.com/omni-series/omni-series.github.io/issues" target="_blank" rel="noopener" class="text-emerald-700 underline">GitHub Issues</a>.</p>
+                    <h2 class="text-xl font-bold text-slate-900 mb-2">6. Your choices, changes and contact</h2>
+                    <p>If you do not want this information to be sent, use the free features without entering a license key. To ask to see or delete information held on our licensing server, contact <a href="mailto:omni.series.official@gmail.com" class="text-emerald-700 underline">omni.series.official@gmail.com</a>. If we delete it while your subscription is active, you will no longer be able to use the Professional features.</p>
+                    <p class="mt-2">If this policy changes, we will post the update on this page with a new date. Please send questions to <a href="https://github.com/omni-series/omni-series.github.io/issues" target="_blank" rel="noopener" class="text-emerald-700 underline">GitHub Issues</a>. GitHub Issues is public, so do not post your license key or email address there.</p>
                 </div>
             </div>
         </section>
