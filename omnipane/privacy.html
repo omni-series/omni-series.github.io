@@ -62,7 +62,7 @@
 
     <div class="max-w-3xl mx-auto px-6 py-12">
         <h1 class="text-3xl font-extrabold mb-6 text-slate-900 border-b pb-4" data-i18n="privacy.title">プライバシーポリシー</h1>
-        <p class="text-sm text-slate-500 mb-8" data-i18n="privacy.updated">最終更新日：2026年7月10日</p>
+        <p class="text-sm text-slate-500 mb-8" data-i18n="privacy.updated">最終更新日：2026年12月28日</p>
         <p class="mb-8" data-i18n="privacy.intro">OmniPane Explorer Project（以下「当プロジェクト」）は、提供するアプリケーション「OmniPane Explorer」（以下「本アプリ」）および公式ウェブサイト（以下「本サイト」）における、ユーザー情報の取扱いについて、以下の通り定めます。</p>
 
         <section class="space-y-6">
@@ -71,9 +71,11 @@
                 <h3 class="font-semibold mb-2 text-base text-slate-800" data-i18n="privacy.s1.app.title">本アプリ</h3>
                 <p class="text-sm mb-2" data-i18n="privacy.s1.app.lead">本アプリは、ユーザーのプライバシーを最優先に設計されています。</p>
                 <ul class="list-disc ml-6 text-sm space-y-2 mb-6">
-                    <li data-i18n-html="privacy.s1.app.li1"><strong>個人情報の非収集:</strong> 氏名、住所、メールアドレスなどの個人情報を直接取得することはありません。</li>
-                    <li data-i18n-html="privacy.s1.app.li2"><strong>ローカル処理の原則:</strong> タグや設定などのデータは、すべてローカルデバイス上に保存されます。当プロジェクトのサーバーへ送信は行われません。</li>
+                    <li data-i18n-html="privacy.s1.app.li1"><strong>個人情報の取扱い:</strong> 氏名や住所は取得しません。メールアドレスと PC の識別情報は、有料版のライセンス認証と購入のときに限り取り扱います（「2. ライセンス認証と有料版の購入」をご覧ください）。</li>
+                    <li data-i18n-html="privacy.s1.app.li2"><strong>ローカル処理の原則:</strong> ファイルの内容やタグ、メモは、お使いの PC と、利用者が指定した保存先にだけ保存します。当プロジェクトのサーバーへは送信しません。</li>
                     <li data-i18n-html="privacy.s1.app.li3"><strong>統計情報の利用:</strong> Microsoft Store経由の匿名統計（ダウンロード数等）を品質向上目的でのみ確認する場合があります。</li>
+                    <li data-i18n-html="privacy.s1.app.li4"><strong>追加機能のダウンロード:</strong> プレビューなどの追加機能（プラグイン）は、Cloudflare 上の配信サーバーからダウンロードします。その際、アプリのバージョンと IP アドレスが配信サーバーに伝わります（バージョン 1.1.31 以前では、Windows のユーザー名も伝わります）。有料版の追加機能では、購入を確認するため「2. ライセンス認証と有料版の購入」の情報も送信します。</li>
+                    <li data-i18n-html="privacy.s1.app.li5"><strong>利用者が選んで使う外部サービス:</strong> Web タブで開いたサイトには、通常のブラウザーと同じように情報が伝わります。データベース接続用の部品は、利用者がダウンロードを選んだときに nuget.org から取得します。文書内の図を外部サイト（plantuml.com、kroki.io）で描画する機能は初期状態では無効で、設定ファイルで許可した場合に限り、図の内容を送信します。</li>
                 </ul>
                 <h3 class="font-semibold mb-2 text-base text-slate-800" data-i18n="privacy.s1.web.title">本サイト（紹介ページ）</h3>
                 <p class="text-sm mb-2" data-i18n="privacy.s1.web.lead">本サイトでは、閲覧状況の把握とページ改善のため、Google LLC が提供する「Google Analytics」および Microsoft Corporation が提供する「Microsoft Clarity」を利用する場合があります。</p>
@@ -84,12 +86,27 @@
                 </ul>
             </div>
             <div>
-                <h2 class="font-bold mb-2 text-lg" data-i18n="privacy.s2.title">2. 第三者提供</h2>
-                <p class="text-sm" data-i18n="privacy.s2.body">本アプリについて、当プロジェクトが個人情報を第三者へ販売・提供することはありません。本サイトの分析のため、上記のとおり Google Analytics および Microsoft Clarity に閲覧に関する情報が送信される場合があります。</p>
+                <h2 class="font-bold mb-2 text-lg" data-i18n="privacy.lic.title">2. ライセンス認証と有料版の購入</h2>
+                <p class="text-sm mb-2" data-i18n-html="privacy.lic.p1">ライセンスキーで認証するときに限り、次の情報を暗号化された通信（HTTPS）で認証サーバーへ送信します。</p>
+                <ul class="list-disc ml-6 text-sm space-y-2 mb-2">
+                    <li data-i18n-html="privacy.lic.li1">ライセンスキー</li>
+                    <li data-i18n-html="privacy.lic.li2">メールアドレス（入力した場合のみ）</li>
+                    <li data-i18n-html="privacy.lic.li3">PC 名（コンピューター名）</li>
+                    <li data-i18n-html="privacy.lic.li4">端末の識別子（Windows の MachineGuid）</li>
+                </ul>
+                <p class="text-sm mb-2" data-i18n-html="privacy.lic.p2">送信するのは、ライセンスキーを入力して認証するとき、認証した PC で本アプリを起動したとき、有料版の追加機能をダウンロードするとき、認証を解除するときです。通信の際、IP アドレスも認証サーバーに伝わります。</p>
+                <p class="text-sm mb-2" data-i18n-html="privacy.lic.p3">有料版の購入は、ブラウザーで開く Stripe の決済ページで行います。カード番号などの支払い情報は Stripe が取り扱い、当プロジェクトが受け取ることはありません。購入者のメールアドレスは Stripe から受け取り、ライセンスキーと対応付けて認証サーバーに保存します。</p>
+                <p class="text-sm mb-2" data-i18n-html="privacy.lic.p4">以前に Microsoft Store で有料版を購入された場合は、キーの代わりに、Microsoft Store が発行する利用者の識別子、Windows のユーザー名、端末の識別子、PC 名、購入したエディションを、起動時などに登録サーバーへ送信し、購入と利用台数の確認に使います。</p>
+                <p class="text-sm mb-2" data-i18n-html="privacy.lic.p5">これらの情報は、ライセンスが有効かどうかと、利用できる台数の範囲内かどうかを確認するために使います。販売や広告には利用しません。</p>
+                <p class="text-sm mb-2" data-i18n-html="privacy.lic.p6">PC 名と端末の識別子は、本アプリの「ライセンス認証」画面で［この PC の認証を解除］を実行すると、認証サーバーから削除されます。ライセンスキーとメールアドレスは、ご契約の終了後も、削除のご依頼があるまで保存します。確認や削除を希望される場合は、<a href="mailto:omni.series.official@gmail.com" class="text-blue-600 hover:underline">omni.series.official@gmail.com</a> までご連絡ください。認証した PC の中には、ライセンスキーと入力したメールアドレスを暗号化せずに保存します。</p>
             </div>
             <div>
-                <h2 class="font-bold mb-2 text-lg" data-i18n="privacy.s3.title">3. お問い合わせ</h2>
-                <p class="text-sm mb-2" data-i18n="privacy.s3.body">不具合報告やお問い合わせは、GitHubのIssueにて受け付けております。</p>
+                <h2 class="font-bold mb-2 text-lg" data-i18n="privacy.s2.title">3. 第三者提供</h2>
+                <p class="text-sm" data-i18n="privacy.s2.body">当プロジェクトが個人情報を販売することはありません。サービスの提供に必要な範囲で、Cloudflare（認証サーバーと配信サーバーの運用基盤）と Stripe（決済の処理）が情報を取り扱います。本サイトの分析のため、上記のとおり Google Analytics および Microsoft Clarity に閲覧に関する情報が送信される場合があります。</p>
+            </div>
+            <div>
+                <h2 class="font-bold mb-2 text-lg" data-i18n="privacy.s3.title">4. お問い合わせ</h2>
+                <p class="text-sm mb-2" data-i18n="privacy.s3.body">不具合報告やお問い合わせは、GitHubのIssueにて受け付けております。Issue は公開されるため、ライセンスキーやメールアドレスは書き込まないでください。</p>
                 <a href="support.html" class="text-blue-600 text-sm hover:underline" data-i18n="privacy.s3.link">サポートページ</a>
             </div>
         </section>
