@@ -31,6 +31,7 @@
             'footer.terms': '利用規約',
             'footer.privacy': 'プライバシーポリシー',
             'footer.law': '特定商取引法に基づく表記',
+            'footer.manage': '契約の管理・解約',
             'footer.github': 'GitHub',
 
             // Index: Hero
@@ -283,12 +284,12 @@
             'editions.faq.q4': 'Q. 複数台の PC で使う場合、台数分のライセンスが必要ですか？',
             'editions.faq.a4': '1ライセンスにつき、ご自身が所有するPC最大2台まで同時にアクティベーションしてPro機能をご利用いただけます。3台目以降で利用する場合は古い端末のアクティベーションを解除するか、追加ライセンスをご購入ください。',
             'editions.faq.q5': 'Q. サブスクリプションの解約はいつでも可能ですか？',
-            'editions.faq.a5': 'はい。Stripe のカスタマーポータル（購入完了メール内のリンク等）からいつでもワンクリックで自動更新を解約できます。解約後も有効期限が満了するまで Pro 機能をそのままご利用いただけます。',
+            'editions.faq.a5': 'はい。<a href="https://billing.stripe.com/p/login/bJe4gzdeA8O78TI9QGgA800" target="_blank" rel="noopener" class="text-blue-600 underline">契約の管理・解約ページ</a>（購入時のメールアドレスでログイン）からいつでも自動更新を解約できます。解約後も有効期限が満了するまで Pro 機能をそのままご利用いただけます。',
             'editions.faq.q6': 'Q. 購入後の返品や返金はできますか？',
             'editions.faq.a6': 'デジタルライセンスキーという商品の性質上、決済完了後のキャンセル・返品・返金はお受けできません。定期課金（サブスクリプション）を途中解約された場合でも、日割り返金は行われません（次回更新日までそのままPro機能をご利用いただけます）。ご購入前に必ず無料版（Community Edition）または7日間の無料体験期間にて動作をご確認ください。',
             'editions.refund_note': '※ デジタルライセンスの特性上、決済完了後の返金・返品は承っておりません。',
             'editions.payment_notice.title': '💳 決済・返金について:',
-            'editions.payment_notice.desc': 'Stripe の安全な決済システムを利用しています。デジタルライセンスの性質上、決済完了後の返金・返品は承っておりません。いつでもマイページから次回以降の自動更新を解約できます。',
+            'editions.payment_notice.desc': 'Stripe の安全な決済システムを利用しています。デジタルライセンスの性質上、決済完了後の返金・返品は承っておりません。次回以降の自動更新は、ページ下部の「契約の管理・解約」からいつでも解約できます。',
             'editions.payment_notice.link': '特定商取引法に基づく表記 →',
             'editions.plan.pro.buy_mo': '月払いで購入 (¥780/月・7日間無料体験)',
             'editions.plan.pro.buy_yr': '年払いで購入 (¥7,800/年・お得・7日間無料体験)',
@@ -394,6 +395,7 @@
             'footer.terms': 'Terms of Service',
             'footer.privacy': 'Privacy Policy',
             'footer.law': 'Specified Commercial Transactions Act',
+            'footer.manage': 'Manage or cancel subscription',
             'footer.github': 'GitHub',
 
             // Index: Hero
@@ -646,12 +648,12 @@
             'editions.faq.q4': 'Q. Do I need separate licenses for multiple PCs?',
             'editions.faq.a4': 'A single license allows activating Pro features on up to 2 personal computers simultaneously. To use more than 2 machines simultaneously, simply deactivate an older device or purchase additional licenses.',
             'editions.faq.q5': 'Q. Can I cancel my subscription at any time?',
-            'editions.faq.a5': 'Yes. You can cancel auto-renewal anytime with one click through the Stripe Customer Portal link provided in your purchase confirmation email. You retain Pro access until the end of your prepaid period.',
+            'editions.faq.a5': 'Yes. You can cancel auto-renewal anytime on the <a href="https://billing.stripe.com/p/login/bJe4gzdeA8O78TI9QGgA800" target="_blank" rel="noopener" class="text-blue-600 underline">subscription management page</a> (sign in with the email address used for your purchase). You retain Pro access until the end of your prepaid period.',
             'editions.faq.q6': 'Q. Can I get a refund after purchase?',
             'editions.faq.a6': 'Due to the nature of digital license keys and downloadable software, all purchases and subscription payments are non-refundable once completed. If you cancel your subscription mid-cycle, no prorated refund will be issued, but you will retain full access until the end of your billing cycle. Please test compatibility with the free Community Edition or 7-day free trial before purchasing.',
             'editions.refund_note': '※ Due to the nature of digital licenses, all sales are non-refundable once completed.',
             'editions.payment_notice.title': '💳 Payments & Refunds:',
-            'editions.payment_notice.desc': 'Processed securely via Stripe. Due to the nature of digital licenses, all sales are non-refundable once completed. You can cancel auto-renewal anytime via the customer portal.',
+            'editions.payment_notice.desc': 'Processed securely via Stripe. Due to the nature of digital licenses, all sales are non-refundable once completed. You can cancel auto-renewal anytime from "Manage or cancel subscription" at the bottom of this page.',
             'editions.payment_notice.link': 'Specified Commercial Transactions Act →',
             'editions.plan.pro.buy_mo': 'Subscribe Monthly (¥780/mo • 7-day Trial)',
             'editions.plan.pro.buy_yr': 'Subscribe Annual (¥7,800/yr • Best Value • 7-day Trial)',
@@ -660,7 +662,7 @@
             'editions.faq.q4': 'Q. Do I need separate licenses for multiple PCs?',
             'editions.faq.a4': 'One license allows activation on up to 2 PCs simultaneously. If you wish to use it on a third PC, simply deactivate an older device or purchase an additional license.',
             'editions.faq.q5': 'Q. Can I cancel the subscription at any time?',
-            'editions.faq.a5': 'Yes. You can cancel automatic renewal anytime with one click from the Stripe customer portal link provided in your receipt email. You will continue to have Pro access until the current billing cycle ends.',
+            'editions.faq.a5': 'Yes. You can cancel automatic renewal anytime on the <a href="https://billing.stripe.com/p/login/bJe4gzdeA8O78TI9QGgA800" target="_blank" rel="noopener" class="text-blue-600 underline">subscription management page</a> (sign in with the email address used for your purchase). You will continue to have Pro access until the current billing cycle ends.',
 
             // Support
             'support.hero.kicker': 'Help & Support',

@@ -199,7 +199,7 @@
             'editions.faq.q2': 'データはクラウドに送信されますか？',
             'editions.faq.a2': 'タグ・メモ・設定などは端末内（およびご指定の .ope）に保存されます。個人情報の収集方針は <a href="privacy.html" class="text-blue-600 hover:underline">プライバシーポリシー</a> をご確認ください。',
             'editions.faq.q3': '月払いと年払いは選べますか？解約はどう行いますか？',
-            'editions.faq.a3': '月払いプランとお得な年払いプラン（実質2か月分無料）からお選びいただけます。Stripe の安全な決済システム経由でお支払いいただき、サブスクリプションの自動更新の停止・解約は、購入完了メールに記載のカスタマーポータルリンクからいつでもワンクリックで行えます。',
+            'editions.faq.a3': '月払いプランとお得な年払いプラン（実質2か月分無料）からお選びいただけます。Stripe の安全な決済システム経由でお支払いいただき、サブスクリプションの自動更新の停止・解約は、<a href="https://billing.stripe.com/p/login/bJe4gzdeA8O78TI9QGgA800" target="_blank" rel="noopener" class="text-blue-600 underline">契約の管理・解約ページ</a>（購入時のメールアドレスでログイン）からいつでも行えます。',
             'editions.faq.q4': '有料版は何台の PC で使えますか？',
             'editions.faq.a4': 'Standard / Professional は 1 ライセンスにつき 2 台までの PC で使えます。3 台目の PC で使う場合は、登録済みの PC のいずれかでデバイス登録を解除するか、追加ライセンスが必要です。登録できない PC では Community 相当に制限されます。',
             'editions.faq.q5': 'ダウングレードするとデータは消えますか？',
@@ -216,6 +216,7 @@
             'editions.pro.buy_yr': '年払いで購入 (¥18,500/年・お得)',
             'footer.terms': '利用規約',
             'footer.law': '特定商取引法に基づく表記',
+            'footer.manage': '契約の管理・解約',
             'links.store': 'https://apps.microsoft.com/detail/9pfdz0fn43vx?hl=ja-jp&gl=JP&utm_source=omniweb&utm_medium=cta',
             'links.issues': 'https://github.com/omni-series/omni-series.github.io/issues'
         },
@@ -413,7 +414,7 @@
             'editions.faq.q2': 'Is my data sent to the cloud?',
             'editions.faq.a2': 'Tags, memos, and settings are stored locally (and in your .ope files). See our <a href="privacy.html" class="text-blue-600 hover:underline">Privacy Policy</a>.',
             'editions.faq.q3': 'Can I choose monthly or annual billing? How can I cancel?',
-            'editions.faq.a3': 'You can select between a monthly plan and an annual plan (offering 2 months free). Automatic renewal can be cancelled anytime with one click via the Stripe customer portal link provided in your receipt email.',
+            'editions.faq.a3': 'You can select between a monthly plan and an annual plan (offering 2 months free). Automatic renewal can be cancelled anytime on the <a href="https://billing.stripe.com/p/login/bJe4gzdeA8O78TI9QGgA800" target="_blank" rel="noopener" class="text-blue-600 underline">subscription management page</a> (sign in with the email address used for your purchase).',
             'editions.faq.q4': 'How many PCs can I use with a paid edition?',
             'editions.faq.a4': 'Standard and Professional can be used on up to two PCs per license. To use a third PC, deactivate one of the registered PCs or buy another license. A PC that cannot be registered runs with Community limits.',
             'editions.faq.q5': 'Is my data deleted if I downgrade?',
@@ -430,6 +431,7 @@
             'editions.pro.buy_yr': 'Subscribe Annual (¥18,500/yr • Best Value)',
             'footer.terms': 'Terms of Service',
             'footer.law': 'Specified Commercial Transactions Act (Japan)',
+            'footer.manage': 'Manage or cancel subscription',
             'links.store': 'https://apps.microsoft.com/detail/9pfdz0fn43vx?hl=en-us&gl=US&utm_source=omniweb&utm_medium=cta',
             'links.issues': 'https://github.com/omni-series/omni-series.github.io/issues'
         }
