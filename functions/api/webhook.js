@@ -3,10 +3,11 @@
 //
 // 必要な環境変数: STRIPE_WEBHOOK_SECRET（Stripe の Webhook 署名シークレット whsec_...）
 // 受け取るイベント: checkout.session.completed / checkout.session.async_payment_succeeded /
+//                   customer.subscription.created / customer.subscription.updated（契約の数量） /
 //                   customer.subscription.deleted / invoice.paid
 
 import { verifyStripeSignature } from "../_lib/stripe-signature.js";
-import { ensureSubscriptionTable } from "../_lib/subscriptions.js";
+import { applyActiveTerms, backfillTerms, ensureSubscriptionTable } from "../_lib/subscriptions.js";
 
 // 各プロダクト・プランのプリセット定義
 const PRODUCT_CONFIGS = {
@@ -300,14 +301,7 @@ async function handleCheckout(db, session) {
         "SELECT id FROM licenses WHERE LOWER(email) = ? AND product_id = ?"
     ).bind(email, productId).first();
 
-    if (license) {
-        // すでにキーが存在する場合はステータスを active に更新（プラン名も最新へ）
-        await db.prepare(
-            `UPDATE licenses
-             SET status = 'active', plan_name = ?, max_activations = ?, updated_at = CURRENT_TIMESTAMP
-             WHERE id = ?`
-        ).bind(planName, maxActivations, license.id).run();
-    } else {
+    if (!license) {
         const key = generateLicenseKey(prefix);
         await db.prepare(
             `INSERT INTO licenses (email, license_key, product_id, plan_name, status, max_activations)
@@ -316,39 +310,102 @@ async function handleCheckout(db, session) {
         license = await db.prepare("SELECT id FROM licenses WHERE license_key = ?").bind(key).first();
     }
 
-    await db.prepare(
-        `INSERT OR IGNORE INTO license_subscriptions (session_id, license_id, customer_id, subscription_id)
-         VALUES (?, ?, ?, ?)`
-    ).bind(session.id, license.id, idOf(session.customer), idOf(session.subscription)).run();
+    // すでにキーを持つ購入者の買い足し・買い直しは、同じキーの台数とプランに反映する。
+    // 途中で失敗しても再送でやり直せるよう、購入の記録とまとめて確定する
+    await db.batch([
+        backfillTerms(db, license.id),
+        db.prepare(
+            `INSERT OR IGNORE INTO license_subscriptions (session_id, license_id, customer_id, subscription_id)
+             VALUES (?, ?, ?, ?)`
+        ).bind(session.id, license.id, idOf(session.customer), idOf(session.subscription)),
+        db.prepare(
+            "INSERT OR IGNORE INTO purchase_terms (session_id, plan_name, machines_per_seat) VALUES (?, ?, ?)"
+        ).bind(session.id, planName, maxActivations),
+        db.prepare("UPDATE licenses SET status = 'active' WHERE id = ?").bind(license.id),
+        applyActiveTerms(db, license.id)
+    ]);
 
     // 応答は Stripe の管理画面に残るため、キーやメールアドレスは含めない
     return { received: true, action: "license_issued" };
 }
 
-// 2. サブスクリプション終了（解約した期間の満了時に届く）
-async function handleSubscriptionDeleted(db, subscription) {
-    const link = await db.prepare(
+// 2. 契約の開始・変更。数量（席数）をライセンスの台数に反映する
+async function handleSubscriptionChanged(db, subscription, eventType, eventCreated) {
+    const items = subscription.items?.data || [];
+    const quantity = items[0]?.quantity;
+    if (!subscription.id || items.length !== 1 || !Number.isInteger(quantity) || quantity < 1) {
+        console.warn(`[Webhook] Subscription ${subscription.id} has no single quantity`);
+        return { received: true, action: "ignored" };
+    }
+
+    const known = await db.prepare(
+        "SELECT quantity, event_created FROM subscription_seats WHERE subscription_id = ?"
+    ).bind(subscription.id).first();
+    // 通知は順番どおりに届くとは限らない。開始の通知は常に最も古いので、記録があれば使わない
+    if (known && (eventType === "customer.subscription.created" || eventCreated < known.event_created)) {
+        return { received: true, action: "outdated" };
+    }
+
+    const save = db.prepare(
+        `INSERT INTO subscription_seats (subscription_id, quantity, event_created) VALUES (?, ?, ?)
+         ON CONFLICT (subscription_id) DO UPDATE
+         SET quantity = excluded.quantity, event_created = excluded.event_created
+         WHERE excluded.event_created >= subscription_seats.event_created`
+    ).bind(subscription.id, quantity, eventCreated);
+
+    // 契約の更新のたびに届く。数量が同じなら、手作業で増やした台数を戻さないよう記録だけにする
+    if (quantity === (known?.quantity ?? 1)) {
+        await save.run();
+        return { received: true, action: "quantity_unchanged" };
+    }
+
+    const findLink = () => db.prepare(
         "SELECT license_id FROM license_subscriptions WHERE subscription_id = ?"
     ).bind(subscription.id).first();
+    let link = await findLink();
     if (!link) {
+        // 購入の通知がまだなら、そちらの処理がこの数量を使う。
+        // 記録する間に購入の処理が終わっていることもあるため、記録したあとにもう一度探す
+        await save.run();
+        link = await findLink();
+        if (!link) return { received: true, action: "quantity_recorded" };
+    }
+
+    await db.batch([backfillTerms(db, link.license_id), save, applyActiveTerms(db, link.license_id)]);
+    return { received: true, action: "quantity_updated" };
+}
+
+// 3. サブスクリプション終了（解約した期間の満了時に届く）
+async function handleSubscriptionDeleted(db, subscription) {
+    const link = await db.prepare(
+        "SELECT license_id FROM license_subscriptions WHERE subscription_id = ? AND ended_at IS NULL"
+    ).bind(subscription.id).first();
+    if (!link) {
+        const ended = await db.prepare(
+            "SELECT 1 FROM license_subscriptions WHERE subscription_id = ?"
+        ).bind(subscription.id).first();
+        if (ended) return { received: true, action: "already_processed" };
         console.error(`[Webhook] No license is linked to canceled subscription ${subscription.id}`);
         return { received: true, action: "license_not_found" };
     }
 
-    await db.prepare(
-        "UPDATE license_subscriptions SET ended_at = CURRENT_TIMESTAMP WHERE subscription_id = ? AND ended_at IS NULL"
-    ).bind(subscription.id).run();
-
-    // 買い直して別の契約が続いているライセンスは、止めない
-    const result = await db.prepare(
-        `UPDATE licenses SET status = 'canceled', updated_at = CURRENT_TIMESTAMP
-         WHERE id = ? AND NOT EXISTS (
-             SELECT 1 FROM license_subscriptions WHERE license_id = ? AND ended_at IS NULL)`
-    ).bind(link.license_id, link.license_id).run();
-    return { received: true, action: result.meta?.changes ? "subscription_canceled" : "other_subscription_active" };
+    // 別の契約が続いているライセンスは止めず、残った契約の台数とプランに合わせる
+    const results = await db.batch([
+        backfillTerms(db, link.license_id),
+        db.prepare(
+            "UPDATE license_subscriptions SET ended_at = CURRENT_TIMESTAMP WHERE subscription_id = ? AND ended_at IS NULL"
+        ).bind(subscription.id),
+        applyActiveTerms(db, link.license_id),
+        db.prepare(
+            `UPDATE licenses SET status = 'canceled', updated_at = CURRENT_TIMESTAMP
+             WHERE id = ? AND NOT EXISTS (
+                 SELECT 1 FROM license_subscriptions WHERE license_id = ? AND ended_at IS NULL)`
+        ).bind(link.license_id, link.license_id)
+    ]);
+    return { received: true, action: results[3].meta?.changes ? "subscription_canceled" : "other_subscription_active" };
 }
 
-// 3. 請求の支払い完了。対応表ができる前の購入者を、次の更新時に対応表へ登録する
+// 4. 請求の支払い完了。対応表ができる前の購入者を、次の更新時に対応表へ登録する
 async function handleInvoicePaid(db, invoice) {
     const subscriptionId = idOf(invoice.subscription) || idOf(invoice.parent?.subscription_details?.subscription);
     const email = (invoice.customer_email || "").trim().toLowerCase();
@@ -408,6 +465,9 @@ export async function onRequestPost(context) {
         case "checkout.session.completed":
         case "checkout.session.async_payment_succeeded":
             return json(200, await handleCheckout(env.DB, object));
+        case "customer.subscription.created":
+        case "customer.subscription.updated":
+            return json(200, await handleSubscriptionChanged(env.DB, object, event.type, Number(event.created) || 0));
         case "customer.subscription.deleted":
             return json(200, await handleSubscriptionDeleted(env.DB, object));
         case "invoice.paid":

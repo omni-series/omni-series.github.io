@@ -85,13 +85,17 @@ export async function onRequestPost(context) {
 
         // 2. 端末（Activation）の確認
         const activationsResult = await env.DB.prepare(
-            "SELECT * FROM activations WHERE license_id = ?"
+            "SELECT * FROM activations WHERE license_id = ? ORDER BY id"
         ).bind(license.id).all();
 
         const activations = activationsResult.results || [];
         const existingActivation = activations.find(a => a.machine_guid === machine_guid);
 
-        if (existingActivation) {
+        const maxMachines = license.max_activations || 2;
+
+        // 席を減らしたあとは、先に登録した端末から順に上限まで使える。
+        // どれかの認証を解除すれば、次の端末が使えるようになる
+        if (existingActivation && activations.indexOf(existingActivation) < maxMachines) {
             // 既に登録済みの端末 ➔ last_seen_at を更新して認証成功
             await env.DB.prepare(
                 "UPDATE activations SET last_seen_at = CURRENT_TIMESTAMP, machine_name = ? WHERE id = ?"
@@ -103,14 +107,13 @@ export async function onRequestPost(context) {
                 product_id: license.product_id,
                 email: license.email,
                 activated_machines: activations.length,
-                max_machines: license.max_activations || 2,
+                max_machines: maxMachines,
                 message: "ライセンス認証に成功しました。"
             }), { status: 200, headers: corsHeaders });
         }
 
         // 3. 新規端末の登録チェック（台数制限）
-        const maxMachines = license.max_activations || 2;
-        if (activations.length >= maxMachines) {
+        if (existingActivation || activations.length >= maxMachines) {
             return new Response(JSON.stringify({
                 success: false,
                 error: "DEVICE_LIMIT_EXCEEDED",
