@@ -11,7 +11,7 @@
     const TRANSLATIONS = {
         ja: {
             'meta.title': 'Omni Series - Windows プロフェッショナルのための統合ワークスペース＆高機能ユーティリティ',
-            'meta.description': 'Windowsネイティブの超高速体験。単体で軽快に動く専用ツール群と、すべてを1画面に集約する統合ワークスペース OmniPane Explorer。WinSolutionsがお届けするOmniシリーズ総合ポータル。',
+            'meta.description': 'Windowsネイティブの超高速体験。単体で軽快に動く専用ツール群と、すべてを1画面に集約する統合ワークスペース OmniPane Explorer。Omni Series Project がお届けする Omni シリーズ総合ポータル。',
             'nav.products': '製品ラインナップ',
             'nav.op_desc': '統合多窓ワークスペース・旗艦アプリ',
             'nav.wh_desc': 'マウス・キーボード共有＆ワープ',
@@ -77,14 +77,14 @@
             'footer.privacy': 'プライバシーポリシー',
             'footer.law': '特定商取引法に基づく表記',
             'footer.manage': '契約の管理・解約',
-            'footer.copyright': '© 2026 WinSolutions. All rights reserved.',
+            'footer.copyright': '© 2026 Omni Series Project. All rights reserved.',
             'links.op_store': 'https://apps.microsoft.com/detail/9pfdz0fn43vx?hl=ja-jp&gl=JP',
             'links.wh_store': 'https://apps.microsoft.com/detail/9NHZ91828X9C?hl=ja-jp&gl=JP',
             'links.fs_store': 'https://apps.microsoft.com/detail/9N9GW14L711W?hl=ja-jp&gl=JP'
         },
         en: {
             'meta.title': 'Omni Series - Integrated Workspace & High-Performance Utilities for Windows',
-            'meta.description': 'Ultra-fast Windows native performance. Lightweight standalone tools and OmniPane Explorer, the flagship multi-pane integrated cockpit by WinSolutions.',
+            'meta.description': 'Ultra-fast Windows native performance. Lightweight standalone tools and OmniPane Explorer, the flagship multi-pane integrated cockpit by Omni Series Project.',
             'nav.products': 'Products',
             'nav.op_desc': 'Integrated multi-pane workspace & flagship app',
             'nav.wh_desc': 'Mouse & keyboard sharing with screen warp',
@@ -150,7 +150,7 @@
             'footer.privacy': 'Privacy Policy',
             'footer.law': 'Specified Commercial Transactions Act',
             'footer.manage': 'Manage or cancel subscription',
-            'footer.copyright': '© 2026 WinSolutions. All rights reserved.',
+            'footer.copyright': '© 2026 Omni Series Project. All rights reserved.',
             'links.op_store': 'https://apps.microsoft.com/detail/9pfdz0fn43vx?hl=en-us&gl=US',
             'links.wh_store': 'https://apps.microsoft.com/detail/9NHZ91828X9C?hl=en-us&gl=US',
             'links.fs_store': 'https://apps.microsoft.com/detail/9N9GW14L711W?hl=en-us&gl=US'

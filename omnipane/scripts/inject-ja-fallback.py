@@ -27,7 +27,7 @@ JA: dict[str, str] = {
     "privacy.back": "← トップページへ戻る",
     "privacy.title": "プライバシーポリシー",
     "privacy.updated": "最終更新日：2026年7月10日",
-    "privacy.intro": "OmniPane Explorer Project（以下「当プロジェクト」）は、提供するアプリケーション「OmniPane Explorer」（以下「本アプリ」）および公式ウェブサイト（以下「本サイト」）における、ユーザー情報の取扱いについて、以下の通り定めます。",
+    "privacy.intro": "Omni Series Project（以下「当プロジェクト」）は、提供するアプリケーション「OmniPane Explorer」（以下「本アプリ」）および公式ウェブサイト（以下「本サイト」）における、ユーザー情報の取扱いについて、以下の通り定めます。",
     "privacy.s1.title": "1. 取得する情報および利用目的",
     "privacy.s1.app.title": "本アプリ",
     "privacy.s1.app.lead": "本アプリは、ユーザーのプライバシーを最優先に設計されています。",
