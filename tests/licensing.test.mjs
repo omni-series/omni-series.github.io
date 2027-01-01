@@ -12,13 +12,13 @@ import { DatabaseSync } from "node:sqlite";
 // サイト側に package.json を置かずに ES モジュールとして読み込むため、一時フォルダーへ写す
 const dir = mkdtempSync(join(tmpdir(), "licensing-"));
 writeFileSync(join(dir, "package.json"), '{"type":"module"}');
-for (const f of ["_lib/stripe-signature.js", "_lib/subscriptions.js", "api/webhook.js", "api/verify.js", "api/deactivate.js", "api/license-key.js"]) {
+for (const f of ["_lib/stripe-signature.js", "_lib/subscriptions.js", "api/webhook.js", "api/verify.js", "api/deactivate.js", "api/license-key.js", "api/health.js"]) {
     mkdirSync(join(dir, f, ".."), { recursive: true });
     writeFileSync(join(dir, f), readFileSync(new URL(`../functions/${f}`, import.meta.url)));
 }
 const load = f => import(pathToFileURL(join(dir, f)));
-const [webhook, verify, deactivate, licenseKey] =
-    await Promise.all(["api/webhook.js", "api/verify.js", "api/deactivate.js", "api/license-key.js"].map(load));
+const [webhook, verify, deactivate, licenseKey, health] =
+    await Promise.all(["api/webhook.js", "api/verify.js", "api/deactivate.js", "api/license-key.js", "api/health.js"].map(load));
 rmSync(dir, { recursive: true, force: true });
 
 const SECRET = "whsec_testonly";
@@ -211,4 +211,15 @@ test("購入完了ページに、合計の台数を返す", async () => {
     const res = await licenseKey.onRequestGet({ env: { DB: s.db }, request: new Request(`http://x/api/license-key?session_id=${id}`) });
     const body = await res.json();
     assert.equal(body.max_machines, 4); assert.equal(body.license_key, s.license().key);
+});
+
+test("稼働確認は、発行件数もエラーの詳細も返さない", async () => {
+    const s = server(); await s.buy("1");
+    const ok = await health.onRequestGet({ env: { DB: s.db } });
+    assert.equal(ok.status, 200);
+    assert.deepEqual(Object.keys(await ok.json()).sort(), ["d1_connected", "status", "timestamp"]);
+    s.raw.exec("DROP TABLE licenses");
+    const ng = await health.onRequestGet({ env: { DB: s.db } });
+    assert.equal(ng.status, 500);
+    assert.deepEqual(await ng.json(), { status: "error", d1_connected: false });
 });

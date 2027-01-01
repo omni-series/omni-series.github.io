@@ -5,14 +5,12 @@ export async function onRequestGet(context) {
     const { env } = context;
 
     try {
-        const countResult = await env.DB.prepare(
-            "SELECT COUNT(*) as count FROM licenses"
-        ).first();
+        // 誰でも開ける URL なので、発行件数やエラーの詳細は返さない
+        await env.DB.prepare("SELECT 1 FROM licenses LIMIT 1").first();
 
         return new Response(JSON.stringify({
             status: "healthy",
             d1_connected: true,
-            total_licenses: countResult ? countResult.count : 0,
             timestamp: new Date().toISOString()
         }), {
             headers: {
@@ -21,10 +19,10 @@ export async function onRequestGet(context) {
             }
         });
     } catch (err) {
+        console.error("[Health] error:", err);
         return new Response(JSON.stringify({
             status: "error",
-            d1_connected: false,
-            error: err.message
+            d1_connected: false
         }), {
             status: 500,
             headers: {
